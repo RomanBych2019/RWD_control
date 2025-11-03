@@ -11,6 +11,8 @@ Alarmwindow::Alarmwindow(QWidget *parent) :
   ui->setupUi(this);
   setWindowTitle("Окончание работы таймера");
   setWindowFlags( Qt::Window | Qt::WindowTitleHint | Qt::CustomizeWindowHint );
+  sound = new SoundPlayer();
+  sound->play();
 }
 
 void Alarmwindow::setText(QString str)
@@ -20,13 +22,14 @@ void Alarmwindow::setText(QString str)
 
 Alarmwindow::~Alarmwindow()
 {
-  delete ui;
+    delete ui;
 }
 
 void Alarmwindow::on_buttonBox_accepted()
 {
-  emit press_ok();
-QDialog::accept();
+    sound->stopPlay();
+    emit press_ok();
+    QDialog::accept();
 }
 
 

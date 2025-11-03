@@ -3,6 +3,8 @@
 
 #include <QDialog>
 #include <QString>
+#include "soundplayer.h"
+
 
 namespace Ui {
   class Alarmwindow;
@@ -25,6 +27,7 @@ signals:
 
 private:
   Ui::Alarmwindow *ui;
+  SoundPlayer *sound;
 };
 
 #endif // ALARMWINDOW_H

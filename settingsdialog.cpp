@@ -65,12 +65,11 @@ SettingsDialog::SettingsDialog(QWidget *parent) :
 {
     m_ui->setupUi(this);
 
-    m_ui->baudRateBox->setInsertPolicy(QComboBox::NoInsert);
+    //    m_ui->baudRateBox->setInsertPolicy(QComboBox::NoInsert);
 
     connect(m_ui->applyButton, &QPushButton::clicked,
             this, &SettingsDialog::apply);
 
-    fillPortsParameters();
     fillPortsInfo();
     updateSettings();
 }
@@ -80,7 +79,7 @@ SettingsDialog::~SettingsDialog()
     delete m_ui;
 }
 
-SettingsDialog::Settings SettingsDialog::settings() const
+SettingsDialog::Settings SettingsDialog::settings()
 {
     return m_currentSettings;
 }
@@ -88,54 +87,29 @@ SettingsDialog::Settings SettingsDialog::settings() const
 
 void SettingsDialog::apply()
 {
-    if (m_ui->serialPortInfoListBox->currentText() == m_ui->serialPortInfoListBox_Tenzo->currentText())
-    {
-        m_ui->serialPortInfoListBox_Tenzo->setCurrentIndex(0);
-        return;
-    }
     updateSettings();
+    m_currentSettings.baudRate = static_cast<QSerialPort::BaudRate>(QSerialPort::Baud115200);
+    m_currentSettings.dataBits = QSerialPort::Data8;
+    m_currentSettings.parity = QSerialPort::NoParity;
+    m_currentSettings.stopBits = QSerialPort::OneStop;
+    m_currentSettings.flowControl = QSerialPort::NoFlowControl;
+    m_currentSettings.period = 100;
+    if (!m_currentSettings.connectRWDCom)
+        if (m_currentSettings.adresWB.size() < 5)
+            return;
     hide();
 }
 
-void SettingsDialog::checkCustomBaudRatePolicy(int idx)
-{
-    const bool isCustomBaudRate = !m_ui->baudRateBox->itemData(idx).isValid();
-    m_ui->baudRateBox->setEditable(isCustomBaudRate);
-    if (isCustomBaudRate) {
-        m_ui->baudRateBox->clearEditText();
-        QLineEdit *edit = m_ui->baudRateBox->lineEdit();
-        edit->setValidator(m_intValidator);
-    }
-}
-
-void SettingsDialog::checkCustomDevicePathPolicy(int idx)
-{
-    const bool isCustomPath = !m_ui->serialPortInfoListBox->itemData(idx).isValid();
-    m_ui->serialPortInfoListBox->setEditable(isCustomPath);
-    if (isCustomPath)
-        m_ui->serialPortInfoListBox->clearEditText();
-}
-
-void SettingsDialog::fillPortsParameters()
-{
-    m_ui->baudRateBox->addItem(QStringLiteral("115200"), QSerialPort::Baud115200);
-    m_ui->baudRateBox->addItem(QStringLiteral("9600"), QSerialPort::Baud19200);
-    m_ui->baudRateBox->addItem(QStringLiteral("19200"), QSerialPort::Baud19200);
-    m_ui->baudRateBox->addItem(QStringLiteral("38400"), QSerialPort::Baud38400);
-}
 
 void SettingsDialog::fillPortsInfo()
 {
-    m_ui->serialPortInfoListBox->clear();
-    m_ui->serialPortInfoListBox_Tenzo->clear();
+    m_ui->serialPortInfoListBox_RWD->clear();
 
     QString description;
     QString manufacturer;
     QString serialNumber;
     const auto infos = QSerialPortInfo::availablePorts();
-    m_ui->serialPortInfoListBox->addItem(tr("Not connected"));
-    m_ui->serialPortInfoListBox_Tenzo->addItem(tr("Not connected"));
-
+    m_ui->serialPortInfoListBox_RWD->addItem(tr("Not connected"));
 
     for (const QSerialPortInfo &info : infos) {
         QStringList list;
@@ -145,48 +119,37 @@ void SettingsDialog::fillPortsInfo()
         list << info.portName()
              << (!description.isEmpty() ? description : blankString)
              << (!manufacturer.isEmpty() ? manufacturer : blankString);
-        m_ui->serialPortInfoListBox->addItem(list.first(), list);
-        m_ui->serialPortInfoListBox_Tenzo->addItem(list.first(), list);
+        m_ui->serialPortInfoListBox_RWD->addItem(list.first(), list);
     }
 }
 
+
 void SettingsDialog::updateSettings()
 {
-    m_currentSettings.name = m_ui->serialPortInfoListBox->currentText();
-    m_currentSettings.name_Tenzo = m_ui->serialPortInfoListBox_Tenzo->currentText();
-
-    if (m_ui->baudRateBox->currentIndex() == 4) {
-        m_currentSettings.baudRate = m_ui->baudRateBox->currentText().toInt();
-    } else {
-        m_currentSettings.baudRate = static_cast<QSerialPort::BaudRate>(
-                    m_ui->baudRateBox->itemData(m_ui->baudRateBox->currentIndex()).toInt());
-    }
-    m_currentSettings.stringBaudRate = QString::number(m_currentSettings.baudRate);
-
-    m_currentSettings.dataBits = QSerialPort::Data8;
-    m_currentSettings.stringDataBits = QStringLiteral("8");
-
-    m_currentSettings.parity = QSerialPort::NoParity;
-    m_currentSettings.stringParity = "None";
-
-    m_currentSettings.stopBits = QSerialPort::OneStop;
-    m_currentSettings.stringStopBits = QStringLiteral("1");
-
-    m_currentSettings.flowControl = QSerialPort::NoFlowControl;
-    m_currentSettings.stringFlowControl = "None";
-
-    m_currentSettings.pressure_1 = true;
-    m_currentSettings.pressure_2 = true;
-    m_currentSettings.pressure_3 = true;
-    m_currentSettings.temper_1 = true;
-    m_currentSettings.temper_2 = true;
-
-    m_currentSettings.adrres_MB_slave = m_ui->spinBox_adrres_MB_slave->value();
-    m_currentSettings.period = m_ui->spinBox_Period->value();
+    m_currentSettings.serialPortRWD = m_ui->serialPortInfoListBox_RWD->currentText();
+    m_currentSettings.adresWB = m_ui->IP_adr->text();
+    m_currentSettings.connectRWDCom = m_ui->radioButton_Com->isChecked();
 }
 
 void SettingsDialog::on_pushButton_clicked()
 {
     fillPortsInfo();
 }
+
+
+void SettingsDialog::on_radioButton_Com_clicked()
+{
+    m_ui->serialPortInfoListBox_RWD->setEnabled(true);
+    m_ui->IP_adr->setEnabled(false);
+}
+
+
+void SettingsDialog::on_radioButton_TCP_clicked()
+{
+    m_ui->serialPortInfoListBox_RWD->setEnabled(false);
+    m_ui->IP_adr->setEnabled(true);
+}
+
+
+
 

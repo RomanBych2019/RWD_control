@@ -71,43 +71,31 @@ class SettingsDialog : public QDialog
 
 public:
     struct Settings {
-        QString name;
-        QString name_Tenzo;
+        QString serialPortRWD;
+        bool connectRWDCom = true;
         qint32 baudRate;
-        QString stringBaudRate;
         QSerialPort::DataBits dataBits;
-        QString stringDataBits;
         QSerialPort::Parity parity;
-        QString stringParity;
         QSerialPort::StopBits stopBits;
-        QString stringStopBits;
         QSerialPort::FlowControl flowControl;
-        QString stringFlowControl;
-        QString stringCan1Speed;
-        QString stringCan2Speed;
         bool localEchoEnabled;
-        bool pressure_1; // активация датчика давления 1
-        bool pressure_2; // активация датчика давления 2
-        bool pressure_3; // активация датчика давления 3
-        bool temper_1; // активация датчика температуры 1
-        bool temper_2; // активация датчика температуры 2
-        quint8 adrres_MB_slave; // адрес контроллера (MB slave) датчиков
+        quint8 adresRWD; // адрес наземного блока RWD
+        QString adresWB; // IP адрес контроллера WirenBoard
         quint16 period; // период опроса контроллера, мсек
     };
 
     explicit SettingsDialog(QWidget *parent = nullptr);
     ~SettingsDialog();
 
-    Settings settings() const;
+    Settings settings();
 
 private slots:
     void apply();
-    void checkCustomBaudRatePolicy(int idx);
-    void checkCustomDevicePathPolicy(int idx);
     void on_pushButton_clicked();
+    void on_radioButton_Com_clicked();
+    void on_radioButton_TCP_clicked();
 
 private:
-    void fillPortsParameters();
     void fillPortsInfo();
     void updateSettings();
 
