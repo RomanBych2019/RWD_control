@@ -70,10 +70,7 @@ qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
-RESOURCES += \
-    demo_r2.qrc \
-    report.qrc \
-    resource.qrc
+RESOURCES +=
 
 win32:CONFIG(release, debug|release): LIBS += -L$$PWD/Lib/limereport/release/ -llimereport
 else:win32:CONFIG(debug, debug|release): LIBS += -L$$PWD/Lib/limereport/debug/ -llimereportd
